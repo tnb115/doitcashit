@@ -24,3 +24,10 @@ exports.post = async function(path, data) {
   }
   return response.json();
 };
+
+exports.trending = async function() {
+  var rows = await exports.post('/v1/challenges/trending', {});
+  return rows.map(function(row) {
+    return row.challenge ? row.challenge.data : row;
+  });
+};

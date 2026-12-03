@@ -15,4 +15,5 @@
 /tmp
 
 node_modules/
+/backend/config/index.js
 /frontend/config/index.js

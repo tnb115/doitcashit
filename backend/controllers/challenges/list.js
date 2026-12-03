@@ -1,48 +1,27 @@
-var config    = require(__dirname + "/../../config");
-var models    = require(__dirname + "/../../models");
-var Bookshelf = require('bookshelf').PG;
-var Cursor    = require('pg-cursor')
-var pg        = require('pg')
+var pool = require('../../db/pool');
 
-module.exports = function(req, res) {
-	var Challenge          = models.Challenge;
-	var nbChallengesByPage = req.body.nbChallengeByPage || 10;
-	var indexPage          = req.body.indexPage || 1;
-	var metaData           = req.metaData;
+module.exports = async function(req, res) {
+  var body = req.body || {};
+  var limit = Number(body.nbChallengeByPage || 10);
+  var page = Number(body.indexPage || 1);
+  var offset = limit * (page - 1);
+  if (!Number.isSafeInteger(limit) || limit < 1 || !Number.isSafeInteger(page) ||
+      page < 1 || !Number.isSafeInteger(offset)) {
+    return res.status(400).json({error: 'Invalid challenge page'});
+  }
 
-	var firstChallengeToDisplay = nbChallengesByPage * ( indexPage - 1 ) + 1;
-
-	var connectionString = config.PG.PG_URL
-
-	var nbTotChallenge   = Challenge .count(['id']).then(function( nbTotChal ){ 
-		var nbTotalPages = Math.ceil( nbTotChal / nbChallengesByPage );
-
-		pg.connect( connectionString , function(err, client, done) {
-
-			var cursor = client.query(new Cursor('SELECT * FROM challenges' ) );
-
-			cursor.read( firstChallengeToDisplay  , function(err, rows) {
-				if (err) {
-					done()
-				} else {
-					cursor.read( nbChallengesByPage , function(err, rows) {
-						res.setHeader('Content-Type', 'application/json');
-						res.send( { rows              : rows ,
-							nbTotalChallenges : nbTotChal,
-							nbTotalPages      : nbTotalPages } );
-						done()
-					});
-				}
-				cursor.close(function(err) {
-					if (err) {
-						done()
-					} else {
-						done();
-					}
-				});
-			});
-		});
-	});
-
-	
-}
+  try {
+    var count = await pool.query('SELECT count(*) AS count FROM challenges');
+    var result = await pool.query(
+      'SELECT * FROM challenges ORDER BY id LIMIT $1 OFFSET $2', [limit, offset]
+    );
+    var total = Number(count.rows[0].count);
+    return res.json({
+      rows: result.rows,
+      nbTotalChallenges: total,
+      nbTotalPages: Math.ceil(total / limit)
+    });
+  } catch {
+    return res.status(503).json({error: 'Challenges unavailable'});
+  }
+};

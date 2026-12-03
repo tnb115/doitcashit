@@ -24,7 +24,7 @@ test('frontend starts, renders pages and uses the local API', {timeout: 10000}, 
     res.setHeader('Content-Type', 'application/json');
     if (req.url === '/v1/challenges/trending') {
       res.statusCode = failTrending ? 503 : 200;
-      res.end(JSON.stringify(failTrending ? {} : challenges));
+      res.end(JSON.stringify(failTrending ? {} : challenges.map(data => ({challenge: {data}}))));
     } else if (req.url === '/v1/users/login') {
       const accepted = body.email === email && body.password === password;
       res.end(JSON.stringify({user: accepted ? {data: player} : null}));

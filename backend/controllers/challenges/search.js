@@ -1,5 +1,4 @@
-var pg = require('pg');
-var config = require('../../config');
+var pool = require('../../db/pool');
 
 module.exports = function(req, res) {
   var sentence = req.body && req.body.sentenceToSearch;
@@ -7,19 +6,12 @@ module.exports = function(req, res) {
     return res.json([]);
   }
 
-  pg.connect(config.PG.PG_URL, function(err, client, done) {
+  var query = 'SELECT * FROM challenges WHERE searchtext @@ plainto_tsquery($1::text)';
+  pool.query(query, [sentence], function(err, result) {
     if (err) {
       return res.status(503).json({error: 'Search unavailable'});
     }
-
-    var query = 'SELECT * FROM challenges WHERE searchtext @@ plainto_tsquery($1::text)';
-    client.query(query, [sentence], function(err, result) {
-      done();
-      if (err) {
-        return res.status(503).json({error: 'Search unavailable'});
-      }
-      res.json(result.rows);
-    });
+    res.json(result.rows);
   });
 };
 

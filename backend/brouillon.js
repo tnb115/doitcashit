@@ -4,10 +4,8 @@ var Bookshelf     = require('bookshelf').PG;
 var Pledge        = models.Pledge;
 var Challenge     = models.Challenge;
 var User          = models.User;
-var request       = require('request')
 
 var config    = require(__dirname + "/config");
-var Cursor    = require('pg-cursor')
 var pg        = require('pg')
 
 

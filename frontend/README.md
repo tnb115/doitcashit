@@ -11,3 +11,9 @@ HTTP URL.
 Run `npm test` to start the frontend with a local mock API and exercise rendering, login,
 signup, and challenge creation. Production rollout requires a compatible backend and review
 of the remaining session dependencies.
+
+To run the backend locally, keep the tracked `lib/` directory beside `backend/`, run
+`npm ci` in `backend/`, and copy `config/index.default.js` to `config/index.js`.
+Set `PG_URL` privately to a PostgreSQL connection string for an existing compatible schema
+and set `PORT=1338` before running `npm start`. Use a disposable database for integration
+testing. `backend/db/schema.default.js` is a destructive historical draft excluded from setup.
