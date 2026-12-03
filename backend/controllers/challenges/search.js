@@ -1,21 +1,27 @@
-var Bookshelf = require('bookshelf').PG;
-var pg        = require('pg');
-var config    = require(__dirname + "/../../config");
-var sprintf   = require("sprintf-js").sprintf
+var pg = require('pg');
+var config = require('../../config');
 
 module.exports = function(req, res) {
-	var sentenceToSearch = req.body.sentenceToSearch || null;
-	var connectionString = config.PG.PG_URL
-	var queryString = sprintf("SELECT * FROM challenges where searchtext @@ plainto_tsquery('%s')", sentenceToSearch ) ;
+  var sentence = req.body && req.body.sentenceToSearch;
+  if (typeof sentence !== 'string' || !sentence.trim()) {
+    return res.json([]);
+  }
 
-	pg.connect(connectionString, function(err, client, done) {
-		client.query( queryString , function(err, result) {
-			if (err) return console.error(err);
-			res.setHeader('Content-Type', 'application/json');
-			res.send( result.rows );
-		});
-	})
-}
+  pg.connect(config.PG.PG_URL, function(err, client, done) {
+    if (err) {
+      return res.status(503).json({error: 'Search unavailable'});
+    }
+
+    var query = 'SELECT * FROM challenges WHERE searchtext @@ plainto_tsquery($1::text)';
+    client.query(query, [sentence], function(err, result) {
+      done();
+      if (err) {
+        return res.status(503).json({error: 'Search unavailable'});
+      }
+      res.json(result.rows);
+    });
+  });
+};
 
 
 
