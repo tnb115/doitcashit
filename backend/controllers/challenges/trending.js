@@ -6,11 +6,10 @@ module.exports = function(req, res) {
 	var criterion             = req.body.criterion || "total_pledges" ;
 	var nbChallengesToDisplay = req.body.nbChallengesToDisplay || 3
 
-	var UserLib = require('doitcashit-lib').DICILib.User;
-	var userLib = new UserLib();
-
 	var challenge  = new Challenge({})
-	.fetchAll({ withRelated:[ 'pledges' , 'users'] } )
+	.fetchAll({withRelated: ['pledges', {users: function(query) {
+		query.select('users.id', 'users.name');
+	}}]})
 	.then( function( challenges ) {
 		var challengesJSON = challenges.models;
 		var challenge_crit = [];
@@ -24,7 +23,9 @@ module.exports = function(req, res) {
 			if(  criterion  ==  "most_recent"    ){  crit  =  challengesJSON[  i  ].attributes.created_at;  }
 			challengesJSON[ i ].setChallenge()	
 			var users     = challengesJSON[ i ].relations.users.toJSON()
-			var usersList = userLib.listUser( users )
+			var usersList = users.map(function(user) {
+				return {data: {id: user.id, name: user.name}};
+			});
 			challenge_crit[ i ] = { challenge: challengesJSON[ i ].challengeLib  ,  criterion : crit , users: usersList  }
 		}
 		var challenges_sorted              = challenge_crit.sort( function( a , b ){ return b.criterion - a.criterion; } );	
