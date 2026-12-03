@@ -1,17 +1,21 @@
+var fs = require('fs');
 var path = require('path');
 var express = require('express');
 var bodyParser = require('body-parser');
 var cookieParser = require('cookie-parser');
 var cookieSession = require('cookie-session');
-var expressHandlebars  = require('express-handlebars');
-var config = require(__dirname + "/config");
+var handlebars = require('express-handlebars');
+var config = fs.existsSync(path.join(__dirname, 'config/index.js'))
+  ? require('./config')
+  : require('./config/index.default');
 var routes = require(__dirname + "/routes");
 var mw = require(__dirname + "/middleware");
 var passport = require('passport');
 var flash = require('connect-flash');
 var app = express();
 
-app.engine("handlebars", expressHandlebars({
+app.set('views', path.join(__dirname, 'views'));
+app.engine("handlebars", handlebars.engine({
   defaultLayout : "main",
   helpers       : require(__dirname + "/presenters/index.js")
 }));

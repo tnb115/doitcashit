@@ -1,22 +1,20 @@
-var User = require('doitcashit-lib').DICILib.User;
-var request = require('request');
+var api = require('../api');
 
-module.exports = function(req, res) {
-  console.log(req.body);
-  //TODO: add validations!
-  request.post(
-    'http://localhost:1338/v1/user/signup',
-    {email:req.body.password, name:req.body.name, birth_date: req.body.bday, password: req.body.password, password_confirmation: req.body.password2},
-    function (error, response, body) {
-      if (!error && response.statusCode == 200) {
-        console.log(JSON.parse(body));
-        res.render(
-          "static/discover", {
-          metaData: req.metaData,
-          challenges: challenges,
-          message: ""
-        });
-      }
+module.exports = async function(req, res) {
+  try {
+    var result = await api.post('/v1/users/signup', {
+      email: req.body.email,
+      name: req.body.name,
+      birth_date: req.body.bday,
+      password: req.body.password,
+      password_confirmation: req.body.password2
+    });
+    if (result.user) {
+      return res.redirect('/login');
     }
-  );
-}
+  } catch {
+    // Return the same form for application errors and upstream failures.
+  }
+  req.flash('error', 'Unable to create account');
+  return res.redirect('/signup');
+};

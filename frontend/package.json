@@ -3,19 +3,21 @@
   "version": "1.0.0",
   "description": "",
   "main": "index.js",
+  "engines": {
+    "node": ">=22.23.5"
+  },
   "scripts": {
     "start": "node index",
-    "test": "expresso test/*"
+    "test": "node --test test/frontend.test.js"
   },
   "dependencies": {
     "body-parser": "^1.14.1",
     "connect-flash": "^0.1.1",
     "cookie-parser": "^1.4.0",
     "cookie-session": "^1.2.0",
-    "doitcashit-lib": "git://github.com/tnbredillet/doitcashit-lib.git#master",
+    "doitcashit-lib": "file:../lib",
     "express": "^4.13.3",
-    "express-handlebars": "^2.0.1",
-    "expresso": "^0.9.2",
+    "express-handlebars": "9.0.6",
     "passport": "^0.3.2",
     "passport-local": "^1.0.0"
   },

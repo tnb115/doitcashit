@@ -1,30 +1,23 @@
-var passport = require('passport')
 var LocalStrategy = require('passport-local').Strategy;
-var request = require('request');
 var User = require('doitcashit-lib').DICILib.User;
+var api = require('../api');
 
-var strategy =  new LocalStrategy(
-    {
-        usernameField: 'email',
-        passwordField: 'password'
-    },
-  function(email, password, done) {
-    request.post(
-    'http://localhost:1338/v1/users/login',
-    {email:email, password:password},
-    function (error, response, body) {
-      if (!error && response.statusCode == 200) {
-        var resp = JSON.parse(body);
-        console.log(JSON.parse(body));
-        if(resp.user == null) {
-          return done(null, false, { message: resp.error})
-        } else {
-          return done(null, new User(resp.user), {})
-        }
-      }
+module.exports = new LocalStrategy(
+  {usernameField: 'email', passwordField: 'password'},
+  async function(email, password, done) {
+    var result;
+    try {
+      result = await api.post('/v1/users/login', {email: email, password: password});
+    } catch {
+      return done(null, false, {message: 'Login is currently unavailable'});
     }
-  );
+    if (!result || !result.user) {
+      return done(null, false, {message: 'Invalid email or password'});
+    }
+    var user = new User(result.user.data || result.user);
+    if (!user.get('id')) {
+      return done(null, false, {message: 'Invalid email or password'});
+    }
+    return done(null, {id: user.get('id'), name: user.get('name')});
   }
-)
-
-module.exports = strategy 
+);
